@@ -1,0 +1,25 @@
+include README.md LICENSE NOTICE pyproject.toml
+include CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md CHANGELOG.md
+include Dockerfile compose.yaml .dockerignore .gitignore
+include download_data.py build_labelling_pool.py prepare_complaints.py
+include prepare_topic_model.py review_complaints.py train_complaints.py
+recursive-include src/feedbacklens *.py
+recursive-include app *.py
+recursive-include tests *.py
+recursive-include scripts *.py
+recursive-include data/samples *.csv *.json *.xlsx
+include data/labelling_guidelines.md
+recursive-include notebooks *.py *.ipynb
+recursive-include .streamlit *.toml
+recursive-include .github *.yml
+recursive-include requirements *.txt
+prune artifacts
+prune data/raw
+prune data/research
+prune data/labelling
+prune .tmp
+prune .cache
+prune .venv
+prune .venv311
+prune .venv-release
+global-exclude *.py[cod] *.sqlite* *.db *.pt *.pth *.safetensors *.joblib *.log .env

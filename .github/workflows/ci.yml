@@ -1,0 +1,47 @@
+name: Local checks and release build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install -e ".[dev,ui,analysis,release]"
+      - run: python -m ruff check src tests app scripts
+      - run: python -m ruff format --check src tests app scripts
+      - run: python -m mypy
+      - run: python -m pytest -q
+      - run: python -m pip check
+      - run: python scripts/build_release.py --out dist/candidate
+      - name: Check wheel in isolated environment
+        shell: python
+        run: |
+          import pathlib, subprocess, venv
+          venv.create(".venv-wheel", with_pip=True)
+          folder = "Scripts/python.exe" if __import__("os").name == "nt" else "bin/python"
+          python = str(pathlib.Path(".venv-wheel", folder).resolve())
+          wheel = next(pathlib.Path("dist/candidate").glob("*.whl"))
+          subprocess.run([python, "-m", "pip", "install", str(wheel)], check=True)
+          subprocess.run([python, "-I", "-m", "feedbacklens.cli", "demo", "--out", ".tmp/wheel-demo"], check=True)
+          subprocess.run([python, "-I", "-m", "feedbacklens.cli", "review-demo", "--out", ".tmp/wheel-review-demo"], check=True)
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t feedbacklens:ci .
+      - run: docker run --rm feedbacklens:ci feedbacklens review-demo --out /data/synthetic-demo

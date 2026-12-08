@@ -1,0 +1,12 @@
+FeedbackLens code, documentation, and original synthetic samples are distributed
+under the MIT license. Third-party dependencies retain their own licenses.
+
+This license does not grant rights to external datasets, review text,
+annotations derived from them, pretrained checkpoints, or trained model
+artifacts. Those materials are excluded from the release distributions.
+
+Research attribution: Datafiniti Consumer Reviews of Amazon Products;
+Kotzias et al., From Group to Individual Labels Using Deep Features (KDD 2015);
+Zhang, Zhao and LeCun, Character-level Convolutional Networks for Text
+Classification (2015); Tom Mitchell, Twenty Newsgroups; and the authors of
+DistilBERT and sentence-transformers.

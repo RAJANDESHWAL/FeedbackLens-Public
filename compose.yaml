@@ -1,0 +1,14 @@
+services:
+  feedbacklens:
+    build: .
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - feedbacklens-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: "no"
+volumes:
+  feedbacklens-data:

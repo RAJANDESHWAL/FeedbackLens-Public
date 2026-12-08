@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "feedbacklens"
+version = "0.2.0"
+description = "Local review sentiment, star ratings, recurring topics, and weekly reports"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Operating System :: OS Independent",
+]
+dependencies = [
+  "SQLAlchemy>=2.0,<2.1",
+  "typer>=0.12,<1",
+  "click>=8.1,<9",
+  "openpyxl>=3.1,<4",
+  "defusedxml>=0.7,<1",
+  "tzdata>=2024.1; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+analysis = ["numpy>=1.26,<3", "scikit-learn>=1.5,<2", "pandas>=2,<3"]
+release = ["build>=1,<2", "twine>=6,<8"]
+ui = ["streamlit>=1.67,<2", "pandas>=2,<3"]
+dev = ["pytest>=8,<9", "ruff>=0.9,<1", "mypy>=1.14,<2"]
+streaming = ["datasets>=4,<5"]
+complaint-tuning = ["xgboost>=3,<4"]
+topics = [
+  "bertopic>=0.17,<0.18",
+  "sentence-transformers>=3,<6",
+  "umap-learn>=0.5,<0.6",
+  "hdbscan>=0.8,<0.9",
+  "transformers>=4.48,<5",
+]
+research = [
+  "numpy>=1.26,<3",
+  "scikit-learn>=1.5,<2",
+  "pandas>=2,<3",
+  "torch>=2.6,<3",
+  "transformers>=4.48,<5",
+  "safetensors>=0.4,<1",
+  "nbformat>=5,<6",
+  "nbclient>=0.10,<1",
+  "ipykernel>=6,<8",
+]
+
+[project.scripts]
+feedbacklens = "feedbacklens.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/*.ipynb" = ["E402"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src/feedbacklens"]
+
+[[tool.mypy.overrides]]
+module = ["openpyxl", "openpyxl.*", "defusedxml", "defusedxml.*"]
+ignore_missing_imports = true
