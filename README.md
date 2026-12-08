@@ -1,26 +1,44 @@
 # FeedbackLens
 
-FeedbackLens is a local dashboard and CLI for customer review analytics. Import CSV, XLSX, or flat JSON, inspect sentiment by date and product, explore recurring topics, and export weekly reports. The dashboard keeps customer ratings separate from model estimates.
+**Local review analytics for customer feedback.** See how sentiment changes by product and date, find recurring themes, and open the reviews behind each finding.
 
-## Run the synthetic demo
+| Workspace | What you can do |
+| --- | --- |
+| **Overview** | Compare sentiment counts across dates and products. See customer ratings and predicted stars separately. |
+| **Reviews** | Filter the underlying feedback and spot cases where predicted sentiment and stars disagree. |
+| **Topics** | Find recurring themes, inspect representative reviews, and approve or rename a topic. |
+| **Reports** | Save a weekly snapshot and download it as Markdown or JSON with supporting review references. |
 
-Use Python 3.11 from the repository root.
+## Try the demo
 
-```text
+From the repository root, create a virtual environment with Python 3.11.
+
+```sh
 python -m venv .venv
 ```
 
-Activate the environment with `.venv\Scripts\Activate.ps1` on PowerShell or `source .venv/bin/activate` on Linux or macOS, then run:
+Activate it with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS or Linux. Then install and start the dashboard.
 
-```text
+```sh
 python -m pip install -e ".[ui,analysis]"
 python -m streamlit run app/review_app.py
 ```
 
-Open http://127.0.0.1:8501 and choose **Import ? Load scored synthetic demo**. Explore **Overview**, **Reviews**, **Topics**, and **Reports**. The demo works with the included synthetic scoring logic. For your own data, use **Import** to map your columns and **Score** with a compatible local model JSON. Trained models and external datasets are kept in local research storage.
+Open the [local dashboard](http://127.0.0.1:8501). In **Import**, click **Load scored synthetic demo** to add 34 invented reviews. Try **Topics → Discover topics**, then generate a report in **Reports** for the week starting **2026-02-02**. Select the saved topic run to include its findings. The demo includes its own illustrative scorer. Press Ctrl+C in the terminal to stop the app.
+
+## Use your own reviews
+
+Import a CSV, Excel `.xlsx` sheet, or flat JSON array. Map the review text and any available date, product, and customer rating columns. Dates enable trends and weekly reporting. Use **Score** with a compatible local model JSON to predict sentiment and estimate stars for unrated reviews. Trained research weights and external datasets are kept separately. The app processes feedback locally.
+
+Topic discovery defaults to KMeans through the `analysis` extra. BERTopic is available with the `topics` extra and a local MiniLM checkpoint.
 
 ## Development
 
-Install the development dependencies with `python -m pip install -e ".[dev,ui,analysis]"`, then run `python -m pytest -q`. The `topics` extra supports optional BERTopic with a locally prepared MiniLM checkpoint. KMeans is available through the `analysis` extra.
+```sh
+python -m pip install -e ".[dev,ui,analysis]"
+python -m pytest -q
+```
+
+The [Python core](src/feedbacklens/) handles ingestion, scoring, topics, and reports. The [Streamlit app](app/review_app.py) and [Typer CLI](src/feedbacklens/cli.py) use the same local SQLite storage.
 
 FeedbackLens is released under the [MIT license](LICENSE). See [NOTICE](NOTICE) for third-party materials and [SECURITY](SECURITY.md) for local-use guidance.
